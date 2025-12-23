@@ -547,8 +547,8 @@
 /* Connection Indicator */
 .connection-indicator {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  top: 15px;
+  right: 15px;
   display: flex;
   align-items: center;
   gap: 8px;
