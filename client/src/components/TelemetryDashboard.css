@@ -79,20 +79,23 @@
 .rev-lights-bar {
   display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 10px;
+  gap: 6px;
+  padding: 15px 10px;
   background: rgba(0, 0, 0, 0.95);
   border-bottom: 2px solid #333;
   flex-wrap: wrap;
 }
 
 .rev-light {
-  width: 50px;
-  height: 30px;
-  border-radius: 4px;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
   background: #333;
   border: 2px solid #555;
   transition: all 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Top Bar */
@@ -543,20 +546,21 @@
 
 /* Connection Indicator */
 .connection-indicator {
-  position: absolute;
-  top: 15px;
-  right: 15px;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.9);
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
+  background: rgba(0, 0, 0, 0.95);
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-size: 0.95rem;
   font-weight: 700;
   color: #00ff00;
   border: 2px solid #00ff00;
-  z-index: 10;
+  z-index: 1000;
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
 }
 
 .connection-dot {
