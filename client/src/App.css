@@ -1,8 +1,31 @@
 .app {
   width: 100%;
-  height: 100vh;
   background: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
+
+.dashboard-page {
+  position: relative;
+}
+
+.back-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  border: 2px solid #333;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.back-button:hover {
+  background: rgba(0, 0, 0, 0.95);
+  border-color: #ffdd00;
+  color: #ffdd00;
+}
+

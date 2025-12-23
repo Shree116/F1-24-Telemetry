@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { io } from 'socket.io-client';
-import TelemetryDashboard from './components/TelemetryDashboard';
+import LandingPage from './pages/LandingPage';
+import DashboardPage from './pages/DashboardPage';
+import MiniMapPage from './pages/MiniMapPage';
+import PerformancePage from './pages/PerformancePage';
 import './App.css';
 
 function App() {
@@ -65,9 +69,14 @@ function App() {
   }, []);
 
   return (
-    <div className="app">
-      <TelemetryDashboard telemetry={telemetry} connected={connected} />
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/dashboard" element={<DashboardPage telemetry={telemetry} connected={connected} />} />
+        <Route path="/mini-map" element={<MiniMapPage telemetry={telemetry} connected={connected} />} />
+        <Route path="/performance" element={<PerformancePage telemetry={telemetry} connected={connected} />} />
+      </Routes>
+    </Router>
   );
 }
 
