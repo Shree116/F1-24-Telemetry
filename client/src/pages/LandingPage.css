@@ -186,20 +186,124 @@
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
+
+/* Small Mobile (320px - 480px) */
+@media (max-width: 480px) {
+  .landing-page {
+    padding: 10px;
+  }
+
   .landing-header h1 {
-    font-size: 2.5rem;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
   }
 
   .landing-header p {
-    font-size: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .landing-content {
+    margin-bottom: 30px;
+  }
+
+  .info-section h2 {
+    font-size: 1.2rem;
+  }
+
+  .info-section p {
+    font-size: 0.9rem;
+    max-width: 100%;
   }
 
   .navigation-grid {
     grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .nav-card {
+    padding: 15px;
+    gap: 10px;
+  }
+
+  .card-icon {
+    font-size: 2.5rem;
+  }
+
+  .nav-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .nav-card p {
+    font-size: 0.85rem;
+  }
+
+  .card-button {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+  }
+
+  .landing-footer {
+    padding-top: 20px;
+  }
+
+  .connection-status {
+    font-size: 0.85rem;
+  }
+}
+
+/* Medium Mobile/Small Tablet (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .landing-page {
+    padding: 15px;
+  }
+
+  .landing-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .landing-header p {
+    font-size: 1rem;
+  }
+
+  .navigation-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .nav-card {
+    padding: 20px;
+  }
+
+  .card-icon {
+    font-size: 2.8rem;
+  }
+
+  .nav-card h3 {
+    font-size: 1.3rem;
   }
 
   .info-section h2 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
 }
+
+/* Large Tablet/iPad (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .landing-header h1 {
+    font-size: 3rem;
+  }
+
+  .landing-header p {
+    font-size: 1.3rem;
+  }
+
+  .navigation-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .info-section h2 {
+    font-size: 1.8rem;
+  }
+}
+
+/* Standard Responsive (768px and below) */

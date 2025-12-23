@@ -635,7 +635,318 @@
   }
 }
 
-/* Mobile Responsiveness */
+/* Mobile Responsiveness - Small Screens (320px - 480px) */
+@media (max-width: 480px) {
+  .telemetry-dashboard {
+    font-size: 12px;
+  }
+
+  .rev-lights-bar {
+    gap: 2px;
+    padding: 6px;
+  }
+
+  .rev-light {
+    width: 30px;
+    height: 30px;
+  }
+
+  .top-bar {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0;
+  }
+
+  .speed-section {
+    padding: 12px;
+    border-right: none;
+    border-bottom: 2px solid #333;
+  }
+
+  .speed-value {
+    font-size: 2.5rem;
+  }
+
+  .speed-label {
+    font-size: 0.9rem;
+  }
+
+  .rpm-display {
+    font-size: 0.85rem;
+  }
+
+  .center-info {
+    padding: 10px;
+    gap: 8px;
+    border-right: none;
+    border-left: none;
+    border-bottom: 2px solid #333;
+    grid-template-columns: 1fr;
+  }
+
+  .drs-status {
+    padding: 12px;
+    border-radius: 6px;
+  }
+
+  .drs-label {
+    font-size: 0.9rem;
+  }
+
+  .lap-times {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .lap-time-row {
+    padding: 8px;
+  }
+
+  .lap-time-label {
+    font-size: 0.75rem;
+  }
+
+  .lap-time-value {
+    font-size: 0.95rem;
+  }
+
+  .input-bars {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .input-bar {
+    gap: 6px;
+  }
+
+  .input-label {
+    font-size: 0.8rem;
+  }
+
+  .input-value {
+    font-size: 0.85rem;
+  }
+
+  .time-delta {
+    padding: 12px;
+    border-left: none;
+    border-top: 2px solid #333;
+  }
+
+  .delta-value {
+    font-size: 1.8rem;
+  }
+
+  .delta-label {
+    font-size: 0.85rem;
+  }
+
+  .main-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0;
+  }
+
+  .left-panel,
+  .right-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .lap-indicator,
+  .position-indicator {
+    font-size: 2rem;
+    padding: 10px;
+  }
+
+  .temperature-display {
+    gap: 8px;
+  }
+
+  .temp-value {
+    font-size: 1.2rem;
+    padding: 6px;
+  }
+
+  .current-gear {
+    font-size: 10rem;
+  }
+
+  .suggested-gear {
+    font-size: 7rem;
+  }
+
+  .gears-wrapper {
+    gap: 20px;
+    min-width: auto;
+  }
+
+  .side-info {
+    min-width: 90px;
+    padding: 10px;
+  }
+
+  .side-label {
+    font-size: 0.75rem;
+  }
+
+  .side-value {
+    font-size: 1.5rem;
+  }
+
+  .side-value .unit {
+    font-size: 1rem;
+  }
+
+  .overtake-bar {
+    height: 40px;
+  }
+
+  .overtake-percentage {
+    font-size: 1rem;
+  }
+
+  .tyre-wear-section {
+    height: 50px;
+  }
+
+  .connection-indicator {
+    top: 8px;
+    right: 8px;
+    padding: 6px 12px;
+    font-size: 0.7rem;
+    border-radius: 20px;
+  }
+
+  .connection-dot {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* Tablet Responsiveness (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .telemetry-dashboard {
+    font-size: 13px;
+  }
+
+  .rev-lights-bar {
+    gap: 3px;
+    padding: 8px;
+  }
+
+  .rev-light {
+    width: 38px;
+    height: 38px;
+  }
+
+  .top-bar {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .speed-section {
+    padding: 15px;
+    border-right: none;
+    border-bottom: 2px solid #333;
+  }
+
+  .speed-value {
+    font-size: 3rem;
+  }
+
+  .center-info {
+    padding: 12px;
+    gap: 10px;
+    border-right: none;
+    border-left: none;
+    border-bottom: 2px solid #333;
+  }
+
+  .drs-status {
+    padding: 14px;
+  }
+
+  .drs-label {
+    font-size: 0.95rem;
+  }
+
+  .lap-times {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .lap-time-value {
+    font-size: 1.1rem;
+  }
+
+  .input-bars {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .time-delta {
+    padding: 15px;
+    border-left: none;
+    border-top: 2px solid #333;
+  }
+
+  .delta-value {
+    font-size: 2rem;
+  }
+
+  .main-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .left-panel,
+  .right-panel {
+    padding: 15px;
+    gap: 12px;
+    border-right: none;
+    border-left: none;
+    border-bottom: 2px solid #333;
+  }
+
+  .lap-indicator,
+  .position-indicator {
+    font-size: 2.5rem;
+  }
+
+  .current-gear {
+    font-size: 12rem;
+  }
+
+  .suggested-gear {
+    font-size: 8rem;
+  }
+
+  .gears-wrapper {
+    gap: 25px;
+  }
+
+  .side-value {
+    font-size: 2rem;
+  }
+
+  .overtake-bar {
+    height: 45px;
+  }
+
+  .tyre-wear-section {
+    height: 70px;
+  }
+
+  .connection-indicator {
+    top: 10px;
+    right: 10px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Standard Mobile Responsiveness (768px and below) */
 @media (max-width: 768px) {
   .telemetry-dashboard {
     min-height: auto;

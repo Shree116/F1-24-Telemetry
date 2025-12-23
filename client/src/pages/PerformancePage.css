@@ -69,27 +69,99 @@
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
+
+/* Small Mobile (320px - 480px) */
+@media (max-width: 480px) {
   .performance-header {
+    padding: 10px;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 10px;
   }
 
   .performance-header h1 {
-    width: 100%;
+    font-size: 1.3rem;
     text-align: center;
   }
 
   .back-button {
     width: 100%;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
+  .performance-container {
+    padding: 15px;
   }
 
   .performance-placeholder {
-    font-size: 1.8rem;
-    padding: 40px 20px;
+    font-size: 1.5rem;
+    padding: 30px 15px;
+    border: 2px dashed #333;
+  }
+
+  .performance-placeholder p {
+    font-size: 0.85rem;
+  }
+}
+
+/* Medium Mobile/Small Tablet (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .performance-header {
+    padding: 15px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .performance-header h1 {
+    font-size: 1.6rem;
+    text-align: center;
+  }
+
+  .back-button {
+    width: 100%;
+    padding: 10px 16px;
+  }
+
+  .performance-container {
+    padding: 20px;
+  }
+
+  .performance-placeholder {
+    font-size: 2rem;
+    padding: 40px 25px;
   }
 
   .performance-placeholder p {
     font-size: 0.95rem;
+  }
+}
+
+/* Large Tablet/iPad (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .performance-header {
+    padding: 15px;
+  }
+
+  .performance-header h1 {
+    font-size: 1.7rem;
+  }
+
+  .performance-container {
+    padding: 30px;
+  }
+
+  .performance-placeholder {
+    font-size: 2.2rem;
+    padding: 50px 35px;
+  }
+}
+
+/* Standard Desktop (1024px and above) */
+@media (min-width: 1025px) {
+  .performance-placeholder {
+    font-size: 2.5rem;
+    padding: 60px 40px;
   }
 }
