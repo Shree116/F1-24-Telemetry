@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import './TelemetryDashboard.css';
 
 const TelemetryDashboard = ({ telemetry, connected }) => {
@@ -25,89 +25,130 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
     deltaToBest: 0,
     sector1Time: 0,
     sector2Time: 0,
+    sector3Time: 0,
     engineRPM: 0,
     maxRPM: 15000,
+    revLightsPercent: 0,
     fuelRemaining: 0,
+    fuelRemainingLaps: 0,
     ersStoreEnergy: 0,
     ersDeployMode: 0
   });
 
   useEffect(() => {
-    // Find player index from session data
-    if (telemetry.session && playerIndex === null) {
-      const session = telemetry.session;
-      if (session.m_header) {
-        setPlayerIndex(session.m_header.m_playerCarIndex);
+    // Find player index from any packet header available
+    if (playerIndex !== null) return;
+
+    const headers = [
+      telemetry.session?.m_header,
+      telemetry.carTelemetry?.m_header,
+      telemetry.carStatus?.m_header,
+      telemetry.lapData?.m_header
+    ].filter(Boolean);
+
+    for (const header of headers) {
+      if (header.m_playerCarIndex !== undefined) {
+        setPlayerIndex(header.m_playerCarIndex);
+        break;
       }
     }
-  }, [telemetry.session, playerIndex]);
+
+    // Fallback: if no header yet but telemetry arrays exist, assume index 0
+    if (playerIndex === null && telemetry.carTelemetry?.m_carTelemetryData?.length) {
+      setPlayerIndex(0);
+    }
+  }, [telemetry.session, telemetry.carTelemetry, telemetry.carStatus, telemetry.lapData, playerIndex]);
 
   useEffect(() => {
     if (playerIndex === null) return;
 
+    // Start from previous values and only overwrite when a packet provides data
     const newData = { ...playerData };
 
     // Car telemetry data
-    if (telemetry.carTelemetry && telemetry.carTelemetry.m_carTelemetryData) {
+    if (telemetry.carTelemetry?.m_carTelemetryData) {
       const carData = telemetry.carTelemetry.m_carTelemetryData[playerIndex];
       if (carData) {
-        newData.speed = carData.m_speed || 0;
-        newData.gear = carData.m_gear || 0;
-        newData.engineTemp = carData.m_engineTemperature || 0;
-        newData.tyreTemps = carData.m_tyresSurfaceTemperature || [0, 0, 0, 0];
+        newData.speed = carData.m_speed ?? 0;
+        newData.gear = carData.m_gear ?? 0;
+        newData.engineTemp = carData.m_engineTemperature ?? 0;
+        newData.tyreTemps = carData.m_tyresSurfaceTemperature || carData.m_tyresInnerTemperature || [0, 0, 0, 0];
         newData.tyrePressure = carData.m_tyresPressure || [0, 0, 0, 0];
-        newData.throttle = carData.m_throttle || 0;
-        newData.brake = carData.m_brake || 0;
-        newData.engineRPM = carData.m_engineRPM || 0;
+        newData.throttle = carData.m_throttle ?? 0;
+        newData.brake = carData.m_brake ?? 0;
+        newData.engineRPM = carData.m_engineRPM ?? 0;
+
+        if (carData.m_revLightsPercent !== undefined) {
+          newData.revLightsPercent = carData.m_revLightsPercent;
+        } else if (carData.m_revLightsBitValue !== undefined) {
+          const bits = carData.m_revLightsBitValue;
+          let lit = 0;
+          for (let b = bits; b > 0; b >>= 1) lit += b & 1;
+          newData.revLightsPercent = Math.min(100, Math.round((lit / 15) * 100));
+        }
       }
     }
     
     // Suggested gear - check multiple possible locations
     if (telemetry.carTelemetry) {
-      // Try to get from main packet first (F1 2024)
       if (telemetry.carTelemetry.m_suggestedGear !== undefined) {
         newData.suggestedGear = telemetry.carTelemetry.m_suggestedGear;
-      }
-      // Try to get from car-specific data (F1 2023 and earlier)
-      else if (telemetry.carTelemetry.m_carTelemetryData && 
-               telemetry.carTelemetry.m_carTelemetryData[playerIndex] &&
-               telemetry.carTelemetry.m_carTelemetryData[playerIndex].m_suggestedGear !== undefined) {
+      } else if (telemetry.carTelemetry.m_carTelemetryData?.[playerIndex]?.m_suggestedGear !== undefined) {
         newData.suggestedGear = telemetry.carTelemetry.m_carTelemetryData[playerIndex].m_suggestedGear;
       }
     }
 
     // Car status data
-    if (telemetry.carStatus && telemetry.carStatus.m_carStatusData) {
+    if (telemetry.carStatus?.m_carStatusData) {
       const statusData = telemetry.carStatus.m_carStatusData[playerIndex];
       if (statusData) {
-        newData.drsAllowed = statusData.m_drsAllowed || 0;
-        newData.drsActivationDistance = statusData.m_drsActivationDistance || 0;
-        newData.fuelMix = statusData.m_fuelMix || 0;
-        newData.maxRPM = statusData.m_maxRPM || 15000;
-        newData.fuelRemaining = statusData.m_fuelInTank || 0;
-        newData.ersStoreEnergy = statusData.m_ersStoreEnergy || 0;
-        newData.ersDeployMode = statusData.m_ersDeployMode || 0;
+        newData.drsAllowed = statusData.m_drsAllowed ?? 0;
+        newData.drsActivationDistance = statusData.m_drsActivationDistance ?? 0;
+        newData.fuelMix = statusData.m_fuelMix ?? 0;
+        newData.maxRPM = statusData.m_maxRPM ?? newData.maxRPM;
+        newData.fuelRemaining = statusData.m_fuelInTank ?? newData.fuelRemaining;
+        newData.fuelRemainingLaps = statusData.m_fuelRemainingLaps ?? newData.fuelRemainingLaps;
+        newData.ersStoreEnergy = statusData.m_ersStoreEnergy ?? newData.ersStoreEnergy;
+        newData.ersDeployMode = statusData.m_ersDeployMode ?? newData.ersDeployMode;
         newData.tyreWear = statusData.m_tyresWear || [0, 0, 0, 0];
+        newData.tyreAgeLaps = statusData.m_tyresAgeLaps ?? 0;
+        newData.tyreCompound = statusData.m_actualTyreCompound ?? statusData.m_visualTyreCompound ?? null;
       }
     }
 
     // Lap data
-    if (telemetry.lapData && telemetry.lapData.m_lapData) {
+    if (telemetry.lapData?.m_lapData) {
       const lapInfo = telemetry.lapData.m_lapData[playerIndex];
       if (lapInfo) {
-        newData.lap = lapInfo.m_currentLapNum || 0;
-        newData.position = lapInfo.m_carPosition || 0;
-        newData.currentLapTime = lapInfo.m_currentLapTimeInMS || 0;
-        newData.lastLapTime = lapInfo.m_lastLapTimeInMS || 0;
-        newData.bestLapTime = lapInfo.m_bestLapTimeInMS || 0;
-        newData.deltaToBest = lapInfo.m_deltaToCarInFrontInMS || 0;
-        newData.sector1Time = lapInfo.m_sector1TimeInMS || 0;
-        newData.sector2Time = lapInfo.m_sector2TimeInMS || 0;
+        newData.lap = lapInfo.m_currentLapNum ?? 0;
+        newData.position = lapInfo.m_carPosition ?? lapInfo.m_gridPosition ?? 0;
+        newData.currentLapTime = lapInfo.m_currentLapTimeInMS ?? 0;
+        newData.lastLapTime = lapInfo.m_lastLapTimeInMS ?? 0;
+        newData.bestLapTime = lapInfo.m_bestLapTimeInMS ?? 0;
+        newData.deltaToBest = lapInfo.m_deltaToCarInFrontInMS ?? 0;
+        newData.sector1Time = lapInfo.m_sector1TimeInMS ?? 0;
+        newData.sector2Time = lapInfo.m_sector2TimeInMS ?? 0;
+        newData.sector3Time = lapInfo.m_sector3TimeInMS ?? 0;
+        // Fallback: derive sector 3 if not provided but best lap time exists
+        if (!lapInfo.m_sector3TimeInMS && newData.bestLapTime > 0 && newData.sector1Time > 0 && newData.sector2Time > 0) {
+          const s3 = newData.bestLapTime - (newData.sector1Time + newData.sector2Time);
+          newData.sector3Time = s3 > 0 ? s3 : 0;
+        }
       }
     }
 
+    // Safety: compute rev lights from RPM if not provided
+    if ((newData.revLightsPercent == null || newData.revLightsPercent === 0) && newData.engineRPM > 0 && newData.maxRPM > 0) {
+      newData.revLightsPercent = Math.min(100, Math.max(0, (newData.engineRPM / newData.maxRPM) * 100));
+    }
+
     setPlayerData(newData);
-  }, [telemetry, playerIndex]);
+  }, [
+    telemetry.carTelemetry,
+    telemetry.carStatus,
+    telemetry.lapData,
+    playerIndex
+  ]); // Only re-run when relevant telemetry changes
 
   const formatTime = (ms) => {
     if (!ms) return '0:00.000';
@@ -122,6 +163,28 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
     const sign = ms > 0 ? '+' : '-';
     const seconds = Math.abs(ms / 1000).toFixed(2);
     return `${sign}${seconds}`;
+  };
+
+  const tyreCompoundName = (code) => {
+    switch (code) {
+      case 16: return 'SOFT';
+      case 17: return 'MED';
+      case 18: return 'HARD';
+      case 7:  return 'INT';
+      case 8:  return 'WET';
+      default: return code == null ? '' : String(code);
+    }
+  };
+
+  const tyreCompoundColor = (code) => {
+    switch (code) {
+      case 16: return '#ff4d4d';
+      case 17: return '#ffd633';
+      case 18: return '#e6e6e6';
+      case 7:  return '#4dff88';
+      case 8:  return '#4da6ff';
+      default: return '#00d4ff';
+    }
   };
 
   const getGearDisplay = (gear) => {
@@ -200,9 +263,9 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
       {/* Rev Lights Bar */}
       <div className="rev-lights-bar">
         {Array.from({ length: 15 }, (_, i) => {
-          const threshold = 85 + (i * 1);
-          const rpmPercentage = (playerData.engineRPM / playerData.maxRPM) * 100;
-          const isLit = rpmPercentage >= threshold;
+          const revPercent = playerData.revLightsPercent ?? 0;
+          const lightsOn = Math.min(15, Math.max(0, Math.round((revPercent / 100) * 15)));
+          const isLit = i < lightsOn;
           let color = '#333';
           if (isLit) {
             if (i < 5) color = '#00ff00';
@@ -255,6 +318,8 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
             </div>
           </div>
 
+          {/* Sector Times moved to center panel (right) */}
+
           {/* Input Bars */}
           <div className="input-bars">
             <div className="input-bar">
@@ -280,13 +345,15 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
           </div>
         </div>
 
-        <div className="time-delta">
-          <div className="delta-value" style={{ 
-            color: playerData.deltaToBest < 0 ? '#00ff00' : '#ff0000' 
-          }}>
-            {formatDelta(playerData.deltaToBest)}
+        <div className="tyre-status">
+          <div className="status-item">
+            <div className="status-label">TYRE</div>
+            <div className="status-value" style={{ color: tyreCompoundColor(playerData.tyreCompound) }}>
+              {tyreCompoundName(playerData.tyreCompound)}
+              <span className="divider">•</span>
+              {Math.max(0, playerData.tyreAgeLaps ?? 0)}<span className="unit"> LAPS</span>
+            </div>
           </div>
-          <div className="delta-label">GAP TO LEADER</div>
         </div>
       </div>
 
@@ -308,10 +375,16 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
         {/* Center - Gear */}
         <div className="center-panel">
           <div className="gear-display-container">
-            {/* Fuel - Left Side */}
-            <div className="side-info left">
-              <div className="side-label">FUEL</div>
-              <div className="side-value">{playerData.fuelRemaining.toFixed(1)}<span className="unit">L</span></div>
+            {/* Left Side: Two boxes (Fuel and ERS) stacked */}
+            <div className="left-side-panels">
+              <div className="side-info left">
+                <div className="side-label">FUEL</div>
+                <div className="side-value">{playerData.fuelRemaining.toFixed(1)}<span className="unit">L</span></div>
+              </div>
+              <div className="side-info left">
+                <div className="side-label">ERS</div>
+                <div className="side-value">{Math.round((playerData.ersStoreEnergy / 4000000) * 100)}<span className="unit">%</span></div>
+              </div>
             </div>
             
             {/* Gears - Center - Side by Side */}
@@ -326,10 +399,20 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
               )}
             </div>
             
-            {/* ERS - Right Side */}
+            {/* Right Side: Sector times (vertical) */}
             <div className="side-info right">
-              <div className="side-label">ERS</div>
-              <div className="side-value">{Math.round((playerData.ersStoreEnergy / 4000000) * 100)}<span className="unit">%</span></div>
+              <div className="side-group sector-s1">
+                <div className="side-label">S1</div>
+                <div className="side-value">{formatTime(playerData.sector1Time)}</div>
+              </div>
+              <div className="side-group sector-s2">
+                <div className="side-label">S2</div>
+                <div className="side-value">{formatTime(playerData.sector2Time)}</div>
+              </div>
+              <div className="side-group sector-s3">
+                <div className="side-label">S3</div>
+                <div className="side-value">{formatTime(playerData.sector3Time)}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -337,7 +420,7 @@ const TelemetryDashboard = ({ telemetry, connected }) => {
         {/* Right Side */}
         <div className="right-panel">
           <div className="position-indicator">P{playerData.position}</div>
-          <div className="temperature-display">
+           <div className="temperature-display">
             <div className="temp-value" style={{ color: getTempColor(playerData.tyreTemps[2]) }}>
               {Math.round(playerData.tyreTemps[2])}°C
             </div>

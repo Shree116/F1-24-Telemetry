@@ -22,7 +22,7 @@ const { PACKETS } = constants;
 // 🎮 Toggle between MOCK DATA and REAL F1 TELEMETRY
 // Set to true to use mock data for testing without F1 game
 // Set to false to connect to real F1 24 game via UDP
-const USE_MOCK_DATA = true; // Change this to test with/without F1 game
+const USE_MOCK_DATA = false; // Change this to test with/without F1 game
 
 // Create F1 telemetry client (UDP port 20777 is default for F1 games)
 const f1Client = new F1TelemetryClient({
@@ -34,7 +34,8 @@ const f1Client = new F1TelemetryClient({
 let mockGenerator = null;
 let mockInterval = null;
 
-let connectedClients = 0;
+// Store connected sockets for direct emission (no broadcast)
+const connectedSockets = new Set();
 let latestTelemetry = {
   carTelemetry: null,
   carStatus: null,
@@ -44,17 +45,29 @@ let latestTelemetry = {
   carDamage: null
 };
 
+// Helper to send data directly to all connected clients
+const sendToClients = (event, data) => {
+  connectedSockets.forEach(socket => {
+    socket.emit(event, data);
+  });
+};
+
+// One-time debug logs to inspect incoming payload shapes
+let loggedCarTelemetrySample = false;
+let loggedCarStatusSample = false;
+let loggedLapDataSample = false;
+
 // Handle WebSocket connections
 io.on('connection', (socket) => {
-  connectedClients++;
-  console.log(`Client connected. Total clients: ${connectedClients}`);
+  connectedSockets.add(socket);
+  console.log(`Client connected. Total clients: ${connectedSockets.size}`);
 
   // Send the latest data immediately upon connection
   socket.emit('telemetry:update', latestTelemetry);
 
   socket.on('disconnect', () => {
-    connectedClients--;
-    console.log(`Client disconnected. Total clients: ${connectedClients}`);
+    connectedSockets.delete(socket);
+    console.log(`Client disconnected. Total clients: ${connectedSockets.size}`);
   });
 });
 
@@ -75,44 +88,64 @@ if (USE_MOCK_DATA) {
     latestTelemetry.session = mockData.session;
     latestTelemetry.carDamage = mockData.carDamage;
     
-    io.emit('telemetry:carTelemetry', mockData.carTelemetry);
-    io.emit('telemetry:carStatus', mockData.carStatus);
-    io.emit('telemetry:lapData', mockData.lapData);
-    io.emit('telemetry:participants', mockData.participants);
-    io.emit('telemetry:session', mockData.session);
-    io.emit('telemetry:carDamage', mockData.carDamage);
-  }, 16); // ~60 FPS
+    // Send directly to each connected client (no broadcast overhead)
+    sendToClients('telemetry:update', latestTelemetry);
+  }, 33); // ~30 FPS (reduced from 60 for better performance)
   
 } else {
   // REAL MODE - Listen to actual F1 game telemetry
+  // Throttle emissions to reduce network/CPU load
+  let lastEmitTime = 0;
+  const EMIT_INTERVAL = 33; // ~30 FPS
+  
+  const tryEmit = () => {
+    const now = Date.now();
+    if (now - lastEmitTime >= EMIT_INTERVAL) {
+      // Send directly to each connected client (no broadcast overhead)
+      sendToClients('telemetry:update', latestTelemetry);
+      lastEmitTime = now;
+    }
+  };
+  
   f1Client.on(PACKETS.carTelemetry, (data) => {
+    if (!loggedCarTelemetrySample) {
+      console.log('\n📥 carTelemetry sample:', {
+        header: data?.m_header,
+        firstCar: data?.m_carTelemetryData?.[0]
+      });
+      loggedCarTelemetrySample = true;
+    }
     latestTelemetry.carTelemetry = data;
-    io.emit('telemetry:carTelemetry', data);
+    tryEmit();
   });
 
   f1Client.on(PACKETS.carStatus, (data) => {
+    if (!loggedCarStatusSample) {
+      console.log('\n📥 carStatus sample:', {
+        header: data?.m_header,
+        firstCar: data?.m_carStatusData?.[0]
+      });
+      loggedCarStatusSample = true;
+    }
     latestTelemetry.carStatus = data;
-    io.emit('telemetry:carStatus', data);
+    tryEmit();
   });
 
-  f1Client.on(PACKETS.lapData, (data) => {
-    latestTelemetry.lapData = data;
-    io.emit('telemetry:lapData', data);
-  });
+  
 
   f1Client.on(PACKETS.participants, (data) => {
     latestTelemetry.participants = data;
-    io.emit('telemetry:participants', data);
+    tryEmit();
   });
 
   f1Client.on(PACKETS.session, (data) => {
     latestTelemetry.session = data;
-    io.emit('telemetry:session', data);
+    tryEmit();
   });
 
   f1Client.on(PACKETS.carDamage, (data) => {
     latestTelemetry.carDamage = data;
-    io.emit('telemetry:carDamage', data);
+    tryEmit();
   });
 
   // Start F1 telemetry client

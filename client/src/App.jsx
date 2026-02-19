@@ -39,28 +39,9 @@ function App() {
       setConnected(false);
     });
 
-    socket.on('telemetry:carTelemetry', (data) => {
-      setTelemetry(prev => ({ ...prev, carTelemetry: data }));
-    });
-
-    socket.on('telemetry:carStatus', (data) => {
-      setTelemetry(prev => ({ ...prev, carStatus: data }));
-    });
-
-    socket.on('telemetry:lapData', (data) => {
-      setTelemetry(prev => ({ ...prev, lapData: data }));
-    });
-
-    socket.on('telemetry:participants', (data) => {
-      setTelemetry(prev => ({ ...prev, participants: data }));
-    });
-
-    socket.on('telemetry:session', (data) => {
-      setTelemetry(prev => ({ ...prev, session: data }));
-    });
-
-    socket.on('telemetry:carDamage', (data) => {
-      setTelemetry(prev => ({ ...prev, carDamage: data }));
+    // Single batched update reduces re-renders from 6 per frame to 1
+    socket.on('telemetry:update', (data) => {
+      setTelemetry(data);
     });
 
     return () => {

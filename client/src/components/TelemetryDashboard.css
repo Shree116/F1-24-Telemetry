@@ -1,6 +1,7 @@
 .telemetry-dashboard {
   width: 100%;
-  height: 100vh;
+  height: 100%;
+  min-height: 100vh;
   background: #000;
   color: #fff;
   position: relative;
@@ -209,6 +210,8 @@
   color: #ffd700;
 }
 
+/* (removed old sector boxes under top bar) */
+
 /* Input Bars */
 .input-bars {
   display: flex;
@@ -296,7 +299,8 @@
 .right-panel {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 20px;
+  justify-content: space-between;
   padding: 30px 15px;
   background: #111;
 }
@@ -324,29 +328,65 @@
 .temperature-display {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  align-items: center;
 }
 
-.temp-value {
-  font-size: 2rem;
-  font-weight: 900;
-  text-align: center;
-  padding: 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.center-panel {
+/* Tyre-only status (right top-bar) */
+.tyre-status {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  background: #000;
-  gap: 0;
-  padding: 10px 20px;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: 10px;
+  background: #111;
+  border-left: 2px solid #333;
+  padding: 10px 8px;
+  position: relative;
 }
 
+.tyre-status::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><circle cx='100' cy='100' r='86' fill='none' stroke='%23666' stroke-width='18'/><circle cx='100' cy='100' r='62' fill='none' stroke='%23333' stroke-width='10'/><g stroke='%23555' stroke-width='4'><line x1='100' y1='20' x2='100' y2='60'/><line x1='100' y1='140' x2='100' y2='180'/><line x1='20' y1='100' x2='60' y2='100'/><line x1='140' y1='100' x2='180' y2='100'/><line x1='45' y1='45' x2='65' y2='65'/><line x1='155' y1='45' x2='135' y2='65'/><line x1='45' y1='155' x2='65' y2='135'/><line x1='155' y1='155' x2='135' y2='135'/></g></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 85%;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.status-label {
+  font-size: 0.8rem;
+  color: #aaa;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.status-value {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #00d4ff;
+}
+
+.status-value .unit {
+  margin-left: 4px;
+  font-size: 0.75rem;
+  color: #aaa;
+  font-weight: 700;
+}
+
+.status-value .divider {
+  margin: 0 6px;
+  color: #555;
+}
 .gear-display-container {
   display: flex;
   align-items: center;
@@ -429,6 +469,54 @@
   border-radius: 8px;
 }
 
+.side-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Left-side: stack two boxes (Fuel and ERS) */
+.left-side-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Slightly smaller text for left Fuel/ERS boxes */
+.side-info.left .side-label {
+  font-size: 0.85rem; /* was 0.9rem */
+}
+
+.side-info.left .side-value {
+  font-size: 2rem; /* was 2.2rem */
+}
+
+/* Right-side sector panel: no box, smaller fonts, colored values */
+.side-info.right {
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  min-width: unset;
+  gap: 12px;
+}
+
+.side-info.right .side-label {
+  font-size: 0.9rem;
+  color: #888;
+  letter-spacing: 1px;
+}
+
+.side-info.right .side-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.sector-s1 .side-value { color: #ffd700; }
+.sector-s2 .side-value { color: #00ff88; }
+.sector-s3 .side-value { color: #a64dff; }
+
 .side-label {
   font-size: 0.9rem;
   font-weight: 700;
@@ -459,6 +547,72 @@
   border-radius: 10px;
   background: rgba(0, 255, 0, 0.1);
   animation: pulse-suggested 1.5s infinite;
+}
+
+/* Responsive scaling overrides (ensure dashboard fits on smaller screens) */
+.telemetry-dashboard .top-bar {
+  grid-template-columns: clamp(140px, 18vw, 200px) 1fr clamp(140px, 18vw, 200px) !important;
+  min-height: clamp(120px, 24vh, 180px) !important;
+}
+
+.telemetry-dashboard .main-content {
+  grid-template-columns: clamp(140px, 18vw, 200px) 1fr clamp(140px, 18vw, 200px) !important;
+}
+
+.telemetry-dashboard .rev-light {
+  width: clamp(26px, 4.2vw, 45px) !important;
+  height: clamp(26px, 4.2vw, 45px) !important;
+}
+
+.telemetry-dashboard .speed-value {
+  font-size: clamp(2.8rem, 7.2vw, 4.5rem) !important;
+}
+
+.telemetry-dashboard .speed-label {
+  font-size: clamp(0.9rem, 2.4vw, 1.5rem) !important;
+}
+
+.telemetry-dashboard .center-info {
+  padding: clamp(8px, 2.2vw, 15px) !important;
+}
+
+.telemetry-dashboard .lap-indicator,
+.telemetry-dashboard .position-indicator {
+  font-size: clamp(2rem, 6.5vw, 4rem) !important;
+  padding: clamp(8px, 2.2vw, 15px) !important;
+}
+
+.telemetry-dashboard .temperature-display {
+  gap: clamp(8px, 2vw, 14px) !important;
+}
+
+.telemetry-dashboard .temp-value {
+  font-size: clamp(1.1rem, 3vw, 1.8rem) !important;
+  padding: clamp(6px, 1.6vw, 8px) clamp(10px, 1.8vw, 12px) !important;
+}
+
+.telemetry-dashboard .gear-display-container {
+  padding: 5px clamp(16px, 4vw, 40px) !important;
+}
+
+.telemetry-dashboard .gears-wrapper {
+  gap: clamp(18px, 5vw, 40px) !important;
+}
+
+.telemetry-dashboard .current-gear {
+  font-size: clamp(7rem, 16vw, 14rem) !important;
+}
+
+.telemetry-dashboard .suggested-gear {
+  font-size: clamp(5rem, 12vw, 10rem) !important;
+}
+
+.telemetry-dashboard .side-info {
+  min-width: clamp(90px, 12vw, 110px) !important;
+}
+
+.telemetry-dashboard .side-value {
+  font-size: clamp(1.4rem, 5.6vw, 2.2rem) !important;
 }
 
 @keyframes pulse-suggested {
@@ -760,16 +914,43 @@
   }
 
   .temperature-display {
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.temp-value {
+  font-size: 2rem;
+  font-weight: 900;
+  text-align: center;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+  /* Boxed temperature blocks like before (equalized size and borders) */
+  .left-panel .temperature-display .temp-value,
+  .right-panel .temperature-display .temp-value {
+    width: 100%;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #333;
+    background: rgba(0, 0, 0, 0.35);
   }
 
-  .temp-value {
-    font-size: 1.2rem;
-    padding: 6px;
-  }
-
-  .current-gear {
-    font-size: 10rem;
+  /* Ensure temp boxes render consistently across media queries */
+  .temp-box {
+    width: 100% !important;
+    min-height: 90px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 3px solid #444 !important;
+    border-radius: 8px !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.06), 0 0 10px rgba(0,212,255,0.1) !important;
   }
 
   .suggested-gear {

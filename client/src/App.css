@@ -4,7 +4,13 @@
 }
 
 .dashboard-page {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .back-button {
@@ -27,5 +33,27 @@
   background: rgba(0, 0, 0, 0.95);
   border-color: #ffdd00;
   color: #ffdd00;
+}
+
+.fullscreen-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  border: 2px solid #333;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.fullscreen-button:hover {
+  background: rgba(0, 0, 0, 0.95);
+  border-color: #00d4ff;
+  color: #00d4ff;
 }
 
